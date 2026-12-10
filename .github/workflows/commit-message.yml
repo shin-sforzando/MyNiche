@@ -25,8 +25,10 @@ jobs:
           persist-credentials: false
 
       # The runner's preinstalled Node is enough: the script uses built-ins only.
+      # An explicit glob, because Node 24 loads a bare directory argument as a
+      # module (MODULE_NOT_FOUND) instead of searching it for tests.
       - name: Test the linter
-        run: node --test scripts/
+        run: node --test "scripts/**/*.test.mjs"
 
       # Merge-based PRs land every commit on main as-is, so each one is checked,
       # not just the title. Hooks run locally can be skipped with --no-verify.

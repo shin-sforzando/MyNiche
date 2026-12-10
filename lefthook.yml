@@ -1,0 +1,6 @@
+pre-commit:
+  parallel: true
+  commands:
+    # Run the typo checker on all files, but only if the _typos.toml config file has changed.
+    typo:
+      run: mise run typo

@@ -1,0 +1,42 @@
+# Spell checking for the American-English rule that CLAUDE.md state.
+# That rule had no mechanical backstop, so it was maintained by hand:
+# a sweep driven by a hand-written word list still missed spellings nobody
+# thought to look for, and missed words sitting inside identifiers, where a
+# word-boundary grep cannot reach.
+#
+# Detection only, never `--write-changes`: the corrections below would rewrite
+# a library name and a framework's own vocabulary into nonsense.
+#
+# codebook.toml holds a word list for the in-editor spell checker and gates
+# nothing. This file is what the pre-commit hook and CI enforce.
+
+[files]
+# git cliff generates this from commit subjects, so a British spelling that
+# reached a commit message cannot be corrected here - only in the next commit.
+extend-exclude = ["CHANGELOG.md"]
+
+[default]
+# The default locale is "en", which accepts every dialect and would therefore
+# report none of the British spellings this file exists to catch.
+locale = "en-us"
+
+[default.extend-words]
+# axe-core, the accessibility library the test suite is built on. This one
+# name accounted for 177 of the 228 findings before any of these entries.
+axe = "axe"
+# FastAPI's own vocabulary: Dependant, get_dependant, route.dependant. The
+# tests can only name what the framework named.
+dependant = "dependant"
+# The hyphenated prefix in "mis-parse", not a word standing on its own.
+mis = "mis"
+# Both spellings are in current use; converging them buys nothing.
+unparseable = "unparseable"
+# CONTRIBUTING.md and README.md write this on purpose, as the example of a
+# mistyped command the tooling rejects. Correcting it deletes the point.
+bakend = "bakend"
+# Recovery Time Objective, in the disaster-recovery runbook.
+RTO = "RTO"
+# Identifier prefix for Park News entity mocks in E2E test data.
+pn = "pn"
+# SQLAlchemy's own loader strategy name: relationship(lazy="selectin").
+selectin = "selectin"

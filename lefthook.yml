@@ -8,7 +8,7 @@ pre-commit:
 commit-msg:
   commands:
     # Rejects messages that break the cz-emoji convention in .czrc before they
-    # are stored; CI re-checks the same rule because hooks can be skipped.
+    # are stored. This hook is the only gate, so do not bypass it with --no-verify.
     # `mise exec` so the hook uses the pinned Node even outside a mise shell.
     commit-msg-lint:
       run: mise exec -- node scripts/commit-msg-lint.mjs {1}

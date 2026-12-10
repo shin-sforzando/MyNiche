@@ -3,13 +3,13 @@
 //
 // Hand-rolled instead of commitlint: commitlint checks the type but has no
 // rule tying each type to its emoji shortcode, and .czrc must stay the single
-// source of truth for that pairing. Using only Node built-ins also lets CI run
-// this without installing dependencies.
+// source of truth for that pairing. Using only Node built-ins keeps the hook
+// free of an npm install step.
 //
 // Usage:
 //   commit-msg-lint.mjs <message-file>   lefthook commit-msg hook
-//   commit-msg-lint.mjs --range <a..b>   every non-merge commit in a range (CI)
-//   commit-msg-lint.mjs --text <string>  a single message, e.g. a PR title (CI)
+//   commit-msg-lint.mjs --range <a..b>   every non-merge commit in a range,
+//                                        e.g. to audit a branch before pushing
 
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -22,7 +22,7 @@ const HEADER = /^([a-z]+): (:[a-z0-9_+-]+:) (.+)$/;
 const MERGE = /^Merge (pull request|branch|remote-tracking branch|tag|commit) /;
 
 // `git commit --fixup` subjects are fine while a branch is being polished
-// locally, but must never reach main, so CI does not grant this.
+// locally, but must never reach main, so a --range audit does not grant this.
 const AUTOSQUASH = /^(fixup|squash|amend)! /;
 
 // Printable ASCII is the mechanical stand-in for "written in English"; it is
@@ -119,15 +119,11 @@ function main(argv) {
   let options = {};
   if (argv[0] === "--range" && argv[1]) {
     targets = commitsInRange(argv[1]);
-  } else if (argv[0] === "--text" && argv[1] !== undefined) {
-    targets = [{ label: "text", message: argv[1] }];
   } else if (argv.length === 1 && !argv[0].startsWith("--")) {
     targets = [{ label: argv[0], message: readFileSync(argv[0], "utf8") }];
     options = { allowAutosquash: true };
   } else {
-    console.error(
-      "usage: commit-msg-lint.mjs <message-file> | --range <a..b> | --text <message>",
-    );
+    console.error("usage: commit-msg-lint.mjs <message-file> | --range <a..b>");
     return 2;
   }
 

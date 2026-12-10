@@ -13,3 +13,11 @@
   - 形式は `<type>: <:code:> <subject>`（例: `feat: :sparkles: add ...`）。type と絵文字コードの組み合わせは `.czrc` の `code` をそのまま使い、scope は付けない
   - subject は英語、小文字始まり、72文字以内
   - lefthook の `commit-msg` hook（`scripts/commit-msg-lint.mjs`）が検査する唯一の関門なので、`--no-verify` で回避しない
+
+## Issue / Pull Request
+
+- タイトルは日本語で書き、バグかどうかで接頭辞とラベルを決める
+  - バグの修正: `fix: 🐛 <タイトル>`、ラベル `bug`
+  - それ以外はすべて: `feat: ✨ <タイトル>`、ラベル `enhancement`
+- 絵文字は `:sparkles:` などのコードではなく、Unicode の文字をそのまま書く（CLI の出力や通知ではコードが展開されないため）
+- コミットメッセージ（英語、`:code:` 形式）とは規約が異なる。PR タイトルをコミットの subject から流用しない

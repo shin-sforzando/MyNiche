@@ -4,3 +4,11 @@ pre-commit:
     # Run the typo checker on all files, but only if the _typos.toml config file has changed.
     typo:
       run: mise run typo
+
+commit-msg:
+  commands:
+    # Rejects messages that break the cz-emoji convention in .czrc before they
+    # are stored; CI re-checks the same rule because hooks can be skipped.
+    # `mise exec` so the hook uses the pinned Node even outside a mise shell.
+    commit-msg-lint:
+      run: mise exec -- node scripts/commit-msg-lint.mjs {1}

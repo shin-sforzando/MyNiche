@@ -1,0 +1,85 @@
+name: Claude Code Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+# A new push makes the review of the previous head obsolete, so cancel it
+# instead of paying for a review nobody will read.
+concurrency:
+  group: claude-code-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  claude-review:
+    # Drafts are still moving; `ready_for_review` triggers the first review.
+    # Fork PRs cannot read repository secrets, so the run would only fail.
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    # Guard against a hung session burning the default 6-hour budget.
+    timeout-minutes: 30
+    # Read-only on purpose: comments are posted with the Claude GitHub App token
+    # obtained through the OIDC exchange (hence id-token: write), not GITHUB_TOKEN.
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          # The review only reads the tree; the action authenticates with its own app token.
+          persist-credentials: false
+
+      - name: Run Claude Code Review
+        id: claude-review
+        uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Not the code-review plugin: it aborts once Claude has commented on the PR,
+          # which defeats reviewing every push, and it is fetched unpinned from main.
+          # Only numeric/hex event fields are interpolated; PR title and body are
+          # fetched by Claude at runtime so they never become part of the prompt text.
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+            HEAD SHA: ${{ github.event.pull_request.head.sha }}
+
+            Review this pull request at HEAD SHA. This runs on every push, so earlier
+            reviews of this PR may already exist.
+
+            1. Read the PR with `gh pr view <PR NUMBER>` and the full diff with `gh pr diff <PR NUMBER>`.
+            2. Read the root CLAUDE.md and any CLAUDE.md in directories touched by the diff.
+            3. Fetch existing inline review comments with
+               `gh api repos/<REPO>/pulls/<PR NUMBER>/comments --paginate`
+               and existing conversation comments with `gh pr view <PR NUMBER> --comments`.
+            4. Find only HIGH SIGNAL issues in the changed lines:
+               - code that will fail to compile, parse or resolve
+               - logic that is wrong regardless of input
+               - security problems introduced by the change
+               - clear CLAUDE.md violations where you can quote the exact rule
+               Do NOT flag style, subjective improvements, pre-existing issues,
+               anything a linter or formatter catches, or anything you are not certain of.
+               Verify each candidate against the actual code before keeping it.
+            5. Drop every issue that an existing comment already raises, even if worded
+               differently. Never post the same issue twice across pushes.
+            6. Post each remaining issue with `mcp__github_inline_comment__create_inline_comment`
+               and `confirmed: true`. Add a committable suggestion block only when applying
+               it fixes the issue completely.
+            7. Post exactly one summary with `gh pr comment <PR NUMBER>` that starts with
+               `## Claude Code Review (<first 7 chars of HEAD SHA>)` and states how many
+               new issues were posted, or that no new issues were found.
+
+            Write every comment you post (inline and summary) in Japanese.
+            Keep code, identifiers, file paths, commands and quoted CLAUDE.md rules in their original form.
+          # Read/Grep/Glob are available by default; Bash is limited to read-only gh
+          # calls plus the single comment command the summary needs.
+          claude_args: >-
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh api repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/comments:*)"
+          # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
+          # or https://code.claude.com/docs/en/cli-reference for available options

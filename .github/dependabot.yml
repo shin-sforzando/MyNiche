@@ -10,6 +10,10 @@ updates:
     # before it reaches a workflow that holds the OAuth token.
     cooldown:
       default-days: 7
+    # The trailing space stops Dependabot from appending its own colon, and a
+    # lowercase prefix makes it write "bump" in lowercase, which .czrc requires.
+    commit-message:
+      prefix: "chore: :paperclip: "
     groups:
       github-actions:
         patterns: ["*"]

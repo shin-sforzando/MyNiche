@@ -12,3 +12,11 @@ run = "typos"
 [tasks.cliff]
 description = "Update CHANGELOG.md from git commit messages"
 run = "git cliff --verbose --output CHANGELOG.md"
+
+[tasks.test]
+description = "Run the unit tests for the repository scripts"
+run = "node --test 'scripts/**/*.test.mjs'"
+
+[tasks.commit-msg-lint]
+description = "Check commit messages in a range against .czrc, e.g. `mise run commit-msg-lint origin/main..HEAD`"
+run = "node scripts/commit-msg-lint.mjs --range"

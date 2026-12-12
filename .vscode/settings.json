@@ -1,24 +1,26 @@
 {
-    "cSpell.words": [
-      "apdisk",
-      "bakend",
-      "behaviour",
-      "biomejs",
-      "codebook",
-      "donotpresent",
-      "ehthumbs",
-      "encryptable",
-      "endfor",
-      "esktop",
-      "evilmartians",
-      "fseventsd",
-      "ionide",
-      "lefthook",
-      "msix",
-      "selectin",
-      "stackdump",
-      "timemachine",
-      "topo",
-      "unparseable"
-    ]
+  "cSpell.words": [
+    "apdisk",
+    "autosquash",
+    "bakend",
+    "behaviour",
+    "biomejs",
+    "codebook",
+    "czrc",
+    "donotpresent",
+    "ehthumbs",
+    "encryptable",
+    "endfor",
+    "esktop",
+    "evilmartians",
+    "fseventsd",
+    "ionide",
+    "lefthook",
+    "msix",
+    "selectin",
+    "stackdump",
+    "timemachine",
+    "topo",
+    "unparseable"
+  ]
 }
